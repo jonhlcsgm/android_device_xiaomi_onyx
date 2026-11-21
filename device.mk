@@ -547,5 +547,12 @@ PRODUCT_COPY_FILES += \
 # Vendor
 $(call inherit-product, vendor/xiaomi/onyx/onyx-vendor.mk)
 
+# Dolby
+PRODUCT_PACKAGES += \
+    LunarisDolby
+
 # Vendor MiuiCamera
 $(call inherit-product-if-exists, vendor/xiaomi/onyx-leicacamera/onyx-leicacamera-vendor.mk)
+
+# Qualcomm WLAN Soong namespace
+PRODUCT_SOONG_NAMESPACES += hardware/qcom-caf/wlan/qcwcn
