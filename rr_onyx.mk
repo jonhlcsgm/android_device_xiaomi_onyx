@@ -14,6 +14,7 @@ $(call inherit-product, vendor/rr/config/common_full_phone.mk)
 $(call inherit-product, device/xiaomi/onyx/device.mk)
 
 # RR flags
+TARGET_EXCLUDES_AUDIOFX := true
 TARGET_SUPPORTS_BLUR := true
 TARGET_FACE_UNLOCK_SUPPORTED := true
 TARGET_HAS_UDFPS := true
