@@ -6,7 +6,6 @@
 #pragma once
 
 #include <V2_1/SubHal.h>
-#include <sys/system_properties.h>
 
 #include <map>
 #include <mutex>
@@ -97,9 +96,6 @@ class SensorsSubHal : public ISensorsSubHal, public IHalProxyCallback {
     int64_t rear_sampling_period_ns_ = 0;
     bool rear_valid_ = false;
     float rear_lux_ = 0;
-
-    const prop_info* torch_pi_ = nullptr;
-    uint32_t torch_serial_ = 0;
     bool torch_on_ = false;
     int64_t torch_off_ns_ = INT64_MIN / 2;
 };

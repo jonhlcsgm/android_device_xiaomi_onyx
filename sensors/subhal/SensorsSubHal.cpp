@@ -5,6 +5,9 @@
 
 #include "SensorsSubHal.h"
 
+#include <android-base/file.h>
+#include <android-base/parseint.h>
+#include <android-base/strings.h>
 #include <android-base/logging.h>
 #include <android-base/stringprintf.h>
 #include <dlfcn.h>
@@ -31,7 +34,8 @@ namespace qsh_wrapper {
 namespace {
 constexpr auto kLibName = "sensors.qsh.so";
 constexpr auto kRearLightType = "xiaomi.sensor.back_lux";
-constexpr auto kTorchProp = "vendor.sensors.torch";
+constexpr auto kTorchPath =
+        "/sys/devices/virtual/thermal/thermal_message/torch_real_level";
 constexpr int64_t kTorchHoldoffNs = 1800LL * 1000000;
 
 int64_t NowNs() {
@@ -303,24 +307,25 @@ float SensorsSubHal::FuseLux(float front_lux) {
 }
 
 bool SensorsSubHal::IsTorchSuppressed() {
-    if (!torch_pi_) {
-        torch_pi_ = __system_property_find(kTorchProp);
-        if (!torch_pi_) return false;
+    std::string value;
+    int level = 0;
+
+    if (!android::base::ReadFileToString(kTorchPath, &value) ||
+        !android::base::ParseInt(android::base::Trim(value), &level) ||
+        level < 0) {
+        torch_on_ = true;
+        return true;
     }
-    uint32_t serial = __system_property_serial(torch_pi_);
-    if (serial != torch_serial_) {
-        torch_serial_ = serial;
-        bool on = false;
-        __system_property_read_callback(
-                torch_pi_,
-                [](void* cookie, const char*, const char* value, uint32_t) {
-                    *static_cast<bool*>(cookie) = value[0] == '1';
-                },
-                &on);
-        if (torch_on_ && !on) torch_off_ns_ = NowNs();
-        torch_on_ = on;
+
+    const bool on = level > 0;
+    const int64_t now = NowNs();
+
+    if (torch_on_ && !on) {
+        torch_off_ns_ = now;
     }
-    return torch_on_ || NowNs() - torch_off_ns_ < kTorchHoldoffNs;
+
+    torch_on_ = on;
+    return torch_on_ || now - torch_off_ns_ < kTorchHoldoffNs;
 }
 
 }  // namespace qsh_wrapper
