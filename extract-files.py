@@ -287,7 +287,8 @@ blob_fixups: blob_fixups_user_type = {
         ),
 
     'vendor/etc/sensors/hals.conf': blob_fixup()
-        .regex_replace('.*vl53l8.*\n?', ''),
+        .regex_replace('.*vl53l8.*\n?', '')
+        .regex_replace(r'(?m)^sensors\.qsh\.so$', 'sensors.qsh_wrapper.so'),
 
     (
         'vendor/etc/seccomp_policy/qesdksec.policy'
