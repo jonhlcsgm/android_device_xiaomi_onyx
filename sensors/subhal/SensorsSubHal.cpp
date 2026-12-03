@@ -312,12 +312,12 @@ bool SensorsSubHal::IsTorchSuppressed() {
 
     if (!android::base::ReadFileToString(kTorchPath, &value) ||
         !android::base::ParseInt(android::base::Trim(value), &level) ||
-        level < 0) {
+        level < -1) {
         torch_on_ = true;
         return true;
     }
 
-    const bool on = level > 0;
+    const bool on = level >= 0;
     const int64_t now = NowNs();
 
     if (torch_on_ && !on) {
